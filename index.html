@@ -58,9 +58,12 @@
       },
       "geo": {
         "@type": "GeoCoordinates",
-        "latitude": 41.332881,
-        "longitude": 36.311395
+        "latitude": 41.337438,
+        "longitude": 36.268063
       },
+      "sameAs": [
+        "https://www.instagram.com/ozlemyufka/"
+      ],
       "openingHoursSpecification": [
         {
           "@type": "OpeningHoursSpecification",
@@ -452,12 +455,62 @@
     display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--line);
     border-radius: var(--radius); overflow: hidden; min-height: 410px;
   }
-  .map-box iframe { width: 100%; flex: 1; min-height: 340px; border: 0; }
+  .map-stage {
+    position: relative; flex: 1; min-height: 340px; overflow: hidden;
+  }
+  .map-stage iframe { width: 100%; height: 100%; min-height: 340px; border: 0; pointer-events: none; }
+  .map-click-layer {
+    position: absolute; inset: 0; z-index: 3; display: flex; align-items: flex-end; justify-content: flex-end;
+    padding: 16px; background: linear-gradient(180deg, rgba(42,32,24,0) 65%, rgba(42,32,24,0.22) 100%);
+    transition: background 0.2s ease;
+  }
+  .map-click-layer:hover { background: linear-gradient(180deg, rgba(42,32,24,0.04) 40%, rgba(42,32,24,0.34) 100%); }
+  .map-dir-pill {
+    background: var(--clay); color: #fff; padding: 11px 18px; border-radius: 99px;
+    font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+    box-shadow: 0 10px 24px rgba(42,32,24,0.3); display: inline-flex; align-items: center; gap: 7px;
+  }
+  .map-click-layer:hover .map-dir-pill { background: var(--clay-dark); transform: translateY(-1px); }
   .map-footer {
     padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
     border-top: 1px solid var(--line); background: var(--cream); font-size: 0.82rem; color: var(--ink-soft);
   }
   .map-footer a { color: var(--clay); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.74rem; }
+
+  /* CORPORATE EMAIL MODAL */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 1200; background: rgba(25, 18, 13, 0.65);
+    backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 18px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 10px;
+    width: 100%; max-width: 520px; padding: 26px; box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+    position: relative;
+  }
+  .modal-close {
+    position: absolute; top: 14px; right: 16px; width: 34px; height: 34px; border-radius: 50%;
+    background: var(--cream); color: var(--ink); font-size: 1.2rem; display: flex; align-items: center; justify-content: center;
+  }
+  .modal-close:hover { background: var(--clay); color: #fff; }
+  .modal-card h3 { font-size: 1.45rem; margin-bottom: 6px; }
+  .modal-card .modal-sub { font-size: 0.9rem; color: var(--ink-soft); margin-bottom: 18px; }
+  .modal-field { margin-bottom: 12px; }
+  .modal-field label {
+    display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--ink-soft); margin-bottom: 5px;
+  }
+  .modal-field input, .modal-field textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px;
+    font-family: inherit; font-size: 0.92rem; color: var(--ink); background: #FCFBF8;
+  }
+  .modal-field textarea { min-height: 82px; resize: vertical; }
+  .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .modal-actions .btn { padding: 11px 14px; font-size: 0.74rem; width: 100%; }
+  .modal-copy-note {
+    margin-top: 10px; font-size: 0.8rem; color: var(--olive); font-weight: 600; min-height: 1.2em; text-align: center;
+  }
+  @media (max-width: 520px) { .modal-actions { grid-template-columns: 1fr; } }
 
   /* CART BAR & FLOATING WHATSAPP */
   .cart-bar {
@@ -893,7 +946,7 @@
           </ul>
           <div class="b2b-actions">
             <a href="https://wa.me/905448017547?text=Merhaba%2C%20i%C5%9Fletmemiz%20i%C3%A7in%20kurumsal%20toptan%20teklif%20almak%20istiyoruz." target="_blank" rel="noopener" class="btn btn-wa">WhatsApp Kurumsal Teklif</a>
-            <a href="mailto:atakumozlemyufka@gmail.com?subject=Kurumsal%20Tedarik%20Teklif%20Talebi" class="btn btn-light-outline">E-posta ile Teklif Al</a>
+            <button type="button" id="open-email-modal-btn" class="btn btn-light-outline">E-posta ile Teklif Al</button>
           </div>
         </div>
         <div class="b2b-cards">
@@ -1050,10 +1103,11 @@
             <p>Cumhuriyet Mahallesi, Doğuş Caddesi No:2,<br>55200 Atakum / Samsun</p>
           </div>
           <div class="contact-item">
-            <h4>📞 Telefon &amp; E-posta</h4>
+            <h4>📞 Telefon, E-posta &amp; Instagram</h4>
             <p>
               <a href="tel:+905448017547">0544 801 75 47</a><br>
-              <a href="mailto:atakumozlemyufka@gmail.com">atakumozlemyufka@gmail.com</a>
+              <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=atakumozlemyufka@gmail.com&amp;su=Bilgi%20%2F%20Sipari%C5%9F%20Talebi" target="_blank" rel="noopener">atakumozlemyufka@gmail.com</a><br>
+              <a href="https://www.instagram.com/ozlemyufka/" target="_blank" rel="noopener">Instagram: @ozlemyufka</a>
             </p>
           </div>
           <div class="contact-item">
@@ -1062,15 +1116,25 @@
           </div>
         </div>
         <div class="map-box">
-          <iframe
-            title="Özlem Yufka Atakum Konum Haritası"
-            src="https://www.openstreetmap.org/export/embed.html?bbox=36.3064%2C41.3298%2C36.3164%2C41.3358&amp;layer=mapnik&amp;marker=41.332881%2C36.311395"
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"
-            allowfullscreen></iframe>
+          <div class="map-stage">
+            <iframe
+              title="Özlem Yufka Atakum Konum Haritası"
+              src="https://www.openstreetmap.org/export/embed.html?bbox=36.2635%2C41.3350%2C36.2725%2C41.3398&amp;layer=mapnik&amp;marker=41.337438%2C36.268063"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              allowfullscreen></iframe>
+            <a
+              class="map-click-layer"
+              href="https://www.google.com/maps/dir/?api=1&amp;destination=41.337438,36.268063"
+              target="_blank"
+              rel="noopener"
+              aria-label="Özlem Yufka Atakum için Google Haritalar yol tarifi al">
+              <span class="map-dir-pill">📍 Google Haritalar'da Yol Tarifi Al →</span>
+            </a>
+          </div>
           <div class="map-footer">
-            <span>Cumhuriyet Mah. Doğuş Cd. No:2, Atakum</span>
-            <a href="https://www.google.com/maps/search/?api=1&query=Özlem+Yufka+Atakum+Cumhuriyet+Mahallesi+Doğuş+Caddesi+No+2+Atakum+Samsun" target="_blank" rel="noopener">Yol Tarifi Al →</a>
+            <span>Cumhuriyet Mah. Doğuş Cd. No:2, Atakum / Samsun</span>
+            <a href="https://www.google.com/maps/dir/?api=1&amp;destination=41.337438,36.268063" target="_blank" rel="noopener">Yol Tarifi Al →</a>
           </div>
         </div>
       </div>
@@ -1115,7 +1179,7 @@
         <h4>İletişim</h4>
         <ul>
           <li><a href="tel:+905448017547">0544 801 75 47</a></li>
-          <li><a href="mailto:atakumozlemyufka@gmail.com">atakumozlemyufka@gmail.com</a></li>
+          <li><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=atakumozlemyufka@gmail.com&amp;su=Bilgi%20%2F%20Sipari%C5%9F%20Talebi" target="_blank" rel="noopener">atakumozlemyufka@gmail.com</a></li>
           <li>Cumhuriyet Mah. Doğuş Cd. No:2, Atakum / Samsun</li>
           <li>Pzt – Cmt: 07:00 – 18:30</li>
         </ul>
@@ -1124,8 +1188,8 @@
         <h4>Sosyal &amp; Sipariş</h4>
         <ul>
           <li><a href="https://wa.me/905448017547" target="_blank" rel="noopener">WhatsApp Sipariş Hattı</a></li>
-          <li><a href="https://www.instagram.com/ozlemyufkaatakum/" target="_blank" rel="noopener">Instagram (@ozlemyufkaatakum)</a></li>
-          <li><a href="https://www.google.com/maps/search/?api=1&query=Özlem+Yufka+Atakum" target="_blank" rel="noopener">Google Haritalar</a></li>
+          <li><a href="https://www.instagram.com/ozlemyufka/" target="_blank" rel="noopener">Instagram (@ozlemyufka)</a></li>
+          <li><a href="https://www.google.com/maps/dir/?api=1&amp;destination=41.337438,36.268063" target="_blank" rel="noopener">Google Haritalar Yol Tarifi</a></li>
         </ul>
       </div>
     </div>
@@ -1135,6 +1199,34 @@
     </div>
   </div>
 </footer>
+
+<!-- CORPORATE EMAIL MODAL -->
+<div class="modal-backdrop" id="email-modal" role="dialog" aria-modal="true" aria-labelledby="email-modal-title">
+  <div class="modal-card">
+    <button type="button" class="modal-close" id="close-email-modal-btn" aria-label="Pencereyi kapat">×</button>
+    <h3 id="email-modal-title">Kurumsal Teklif Talebi</h3>
+    <p class="modal-sub">Bilgilerinizi yazın, tek tıkla <strong>Gmail</strong>, e-posta uygulamanız veya WhatsApp üzerinden <strong>atakumozlemyufka@gmail.com</strong> adresimize gönderin.</p>
+    <div class="modal-field">
+      <label for="b2b-company">İşletme Adı</label>
+      <input type="text" id="b2b-company" placeholder="Örn: Atakum Lezzet Restoran">
+    </div>
+    <div class="modal-field">
+      <label for="b2b-phone">Yetkili Adı &amp; Telefon</label>
+      <input type="text" id="b2b-phone" placeholder="Örn: Ahmet Yılmaz · 05XX XXX XX XX">
+    </div>
+    <div class="modal-field">
+      <label for="b2b-notes">Talep Edilen Ürünler &amp; Günlük / Haftalık Miktar</label>
+      <textarea id="b2b-notes" placeholder="Örn: Günlük 50 adet böreklik yufka, haftalık 10 kg çiğ kadayıf için fiyat listesi ve numune talep ediyoruz."></textarea>
+    </div>
+    <div class="modal-actions">
+      <a href="#" target="_blank" rel="noopener" id="b2b-gmail-link" class="btn btn-clay">Gmail ile Gönder</a>
+      <a href="#" id="b2b-mailto-link" class="btn btn-outline">E-posta Uygulaması</a>
+      <button type="button" id="b2b-copy-btn" class="btn btn-outline">E-posta &amp; Metni Kopyala</button>
+      <a href="#" target="_blank" rel="noopener" id="b2b-wa-link" class="btn btn-wa">WhatsApp'tan Gönder</a>
+    </div>
+    <div class="modal-copy-note" id="b2b-copy-note" aria-live="polite"></div>
+  </div>
+</div>
 
 <script>
   // Mobile menu
@@ -1213,6 +1305,53 @@
   toggleRecipesBtn.addEventListener('click', () => {
     const expanded = recipeGrid.classList.toggle('show-all');
     toggleRecipesBtn.textContent = expanded ? 'Daha Az Tarif Göster' : 'Diğer Tarifleri Göster (3)';
+  });
+
+  // Corporate email modal (works on every browser/device without needing desktop mailto client)
+  const emailModal = document.getElementById('email-modal');
+  const openEmailBtn = document.getElementById('open-email-modal-btn');
+  const closeEmailBtn = document.getElementById('close-email-modal-btn');
+  const b2bCompany = document.getElementById('b2b-company');
+  const b2bPhone = document.getElementById('b2b-phone');
+  const b2bNotes = document.getElementById('b2b-notes');
+  const b2bGmailLink = document.getElementById('b2b-gmail-link');
+  const b2bMailtoLink = document.getElementById('b2b-mailto-link');
+  const b2bWaLink = document.getElementById('b2b-wa-link');
+  const b2bCopyBtn = document.getElementById('b2b-copy-btn');
+  const b2bCopyNote = document.getElementById('b2b-copy-note');
+
+  function buildCorporateMessage() {
+    const company = b2bCompany.value.trim() || '[İşletme Adı]';
+    const contact = b2bPhone.value.trim() || '[Yetkili / Telefon]';
+    const notes = b2bNotes.value.trim() || 'İşletmemiz için toptan ürün fiyat listesi ve numune hakkında bilgi almak istiyoruz.';
+    const subject = `Kurumsal Tedarik Teklif Talebi - ${company}`;
+    const body = `Merhaba Özlem Yufka Atakum,\n\nİşletme: ${company}\nİletişim: ${contact}\n\nTalep:\n${notes}\n\nİyi çalışmalar.`;
+    b2bGmailLink.href = `https://mail.google.com/mail/?view=cm&fs=1&to=atakumozlemyufka@gmail.com&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    b2bMailtoLink.href = `mailto:atakumozlemyufka@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    b2bWaLink.href = `https://wa.me/905448017547?text=${encodeURIComponent(body)}`;
+    return { subject, body };
+  }
+
+  openEmailBtn.addEventListener('click', () => {
+    buildCorporateMessage();
+    b2bCopyNote.textContent = '';
+    emailModal.classList.add('open');
+  });
+  closeEmailBtn.addEventListener('click', () => emailModal.classList.remove('open'));
+  emailModal.addEventListener('click', (e) => {
+    if (e.target === emailModal) emailModal.classList.remove('open');
+  });
+  [b2bCompany, b2bPhone, b2bNotes].forEach(el => el.addEventListener('input', buildCorporateMessage));
+
+  b2bCopyBtn.addEventListener('click', async () => {
+    const { body } = buildCorporateMessage();
+    const text = `E-posta: atakumozlemyufka@gmail.com\n\n${body}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      b2bCopyNote.textContent = '✓ atakumozlemyufka@gmail.com ve teklif metni panoya kopyalandı!';
+    } catch {
+      b2bCopyNote.textContent = 'E-posta adresimiz: atakumozlemyufka@gmail.com';
+    }
   });
 </script>
 </body>
